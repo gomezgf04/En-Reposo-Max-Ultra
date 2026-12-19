@@ -92,26 +92,28 @@ nav button.on{color:var(--ink);border-bottom:2px solid var(--accent);border-radi
 body.idle nav{opacity:0;pointer-events:none}
 </style>
 <style>
-:root{--accent:#ff453a}
-:root[data-tone=ambar]{--accent:#ff9a2e}:root[data-tone=rojo]{--accent:#ff5547}
+:root{--accent:#ff453a;--ink:#f5f5f7;--dim:#78756f;--line:#1f1f22;--card:#0c0c0e}
+:root[data-tone=ambar]{--ink:#ffc27a;--dim:#8a6a3f;--accent:#ff9a2e;--line:#2a1f10;--card:#0e0a05}
+:root[data-tone=rojo]{--ink:#e0342c;--dim:#78231f;--accent:#ff5547;--line:#240c0b;--card:#0b0505}
+body.home #p-reloj,body.home #p-calendario,body.home #p-tiempo,#dlg .box{transition:background .6s,border-color .6s}
 .stage{padding:14px}
-body.home #p-reloj,body.home #p-calendario,body.home #p-tiempo{background:#0c0c0e;border:1px solid var(--line);border-radius:30px;padding:2vmin 3vmin}
+body.home #p-reloj,body.home #p-calendario,body.home #p-tiempo{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:2vmin 3vmin}
 body.home #p-reloj{left:14px;top:14px;bottom:14px;right:calc(50% + 13px)}
 body.home #p-calendario,body.home #p-tiempo{left:calc(50% + 13px);right:14px;border-left:1px solid var(--line);flex-direction:row;cursor:default}
 body.home #p-calendario{top:14px;bottom:calc(50% + 14px);gap:3.5vw;justify-content:center}
 body.home #p-tiempo{top:calc(50% + 14px);bottom:14px;align-items:stretch;justify-content:flex-start;padding:0}
 body.home .date{text-transform:uppercase;font-size:min(2.4vw,4.2vh);color:var(--accent);margin-bottom:2vh}
-body.home .time{color:#f5f5f7}
+body.home .time{color:var(--ink)}
 body.home .big{text-align:left}
 body.home .big b{font-size:min(9vw,17vh);font-weight:200;color:var(--accent)}
-body.home .big span{font-size:min(2.6vw,4.6vh);font-weight:500;color:#f5f5f7}
+body.home .big span{font-size:min(2.6vw,4.6vh);font-weight:500;color:var(--ink)}
 body.home .big small{font-size:min(2.1vw,3.6vh);color:var(--dim);text-transform:none}
 body.home .grid{width:min(22vw,40vh);font-size:min(1.7vw,3vh);gap:.8vmin 0}
 body.home .grid .t{width:70%;margin:auto;font-weight:800}
 .wx{position:relative;width:100%;height:100%;align-items:flex-start;text-align:left;gap:0;padding:2.4vh 2.2vw;justify-content:flex-start}
-.wx #wc{font-size:min(3.2vw,6.4vh);color:#f5f5f7;padding:0;border:0;text-align:left}
-.wx b{font-size:min(8vw,15vh);color:#f5f5f7;margin-top:.6vh}
-.wx span{font-size:min(2.4vw,4.4vh);color:#f5f5f7;margin-top:1.2vh}
+.wx #wc{font-size:min(3.2vw,6.4vh);color:var(--ink);padding:0;border:0;text-align:left}
+.wx b{font-size:min(8vw,15vh);color:var(--ink);margin-top:.6vh}
+.wx span{font-size:min(2.4vw,4.4vh);color:var(--ink);margin-top:1.2vh}
 .wx small{font-size:min(2vw,3.6vh)}
 .hrs{position:absolute;right:2.2vw;top:3vh;flex-direction:column;gap:.4vh;align-items:flex-end;font-size:min(1.9vw,3.4vh);margin:0}
 .wb{position:absolute;left:2.2vw;right:1.6vw;bottom:2vh;justify-content:space-between;flex-wrap:nowrap;margin:0}
@@ -129,14 +131,30 @@ body.home .grid{width:44vw;font-size:2.6vw}
 <style>
 #dlg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.78)}
 #dlg.on{display:flex}
-#dlg .box{background:#111114;border:1px solid var(--line);border-radius:28px;padding:26px;width:min(92vw,420px);display:flex;flex-direction:column;gap:14px}
+#dlg .box{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px;width:min(92vw,420px);display:flex;flex-direction:column;gap:14px}
 #dlg h2{margin:0;font-size:1.25rem;font-weight:500}
 #dlg input{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:14px 20px;font:inherit;font-size:1.3rem;width:100%}
 #dlg .msg{color:var(--dim);font-size:.95rem;min-height:1.2em}
 #kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #kp button{padding:16px 0;font-size:1.5rem;font-family:Nunito,Manrope,sans-serif;font-weight:800}
 #dlg .acts{display:flex;gap:10px;justify-content:flex-end}
-#dlg .acts .go{background:var(--accent);border-color:var(--accent);color:#000;font-weight:500}
+#dlg .acts .go{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
+</style>
+<style>
+#sb{position:fixed;inset:0;z-index:40;background:#000;display:none;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#sb.on{display:flex}
+#sbt{font-family:Nunito,Manrope,system-ui,sans-serif;font-weight:900;font-size:min(32vw,68vh);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:baseline}
+#sbt .d{transition:color .6s}
+#sbt .c{color:#8e8e93;opacity:.8;margin:0 .02em}
+#sbt .ap{font-size:.2em;margin-left:.2em}
+#sbc{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#sbc.on{opacity:1;pointer-events:auto}
+#sbc button{background:rgba(255,255,255,.08);color:#ddd;border:1px solid #333;font-size:1rem;padding:12px 22px;border-radius:999px;font-family:Manrope,system-ui,sans-serif}
+#sbh{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;color:#555;font-size:.9rem;font-family:Manrope,system-ui,sans-serif;opacity:0;transition:opacity .4s}
+#sbh.on{opacity:1}
+#sb.sleep #sbc button{color:#6e1410;border-color:#2a0807;background:transparent}
+#sb.sleep #sbt .c{color:#6e1410;opacity:.6}
+#sb.sleep #sbh{color:#3a0d0a}
 </style>
 </head>
 <body>
@@ -192,8 +210,9 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 let lastDay='';
 function tick(){
   const n=new Date();
-  const hm=n.toLocaleTimeString('es-ES',{hour:'numeric',minute:'2-digit'});
-  if($('#time').textContent!==hm)$('#time').textContent=hm;
+  let hh='',mm='',ap='';new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).formatToParts(n).forEach(function(q){if(q.type==='hour')hh=q.value;else if(q.type==='minute')mm=q.value;else if(q.type==='dayPeriod')ap=q.value});
+  const hm=hh+':'+mm+ap;
+  if(window._hm!==hm){window._hm=hm;const t=$('#time');t.textContent=hh+':'+mm;if(ap){const x=document.createElement('span');x.style.cssText='font-size:.22em;margin-left:.15em;font-weight:800';x.textContent=ap;t.append(x)}}
   const s=n.getSeconds()+n.getMilliseconds()/1000,mi=n.getMinutes()+s/60,h=(n.getHours()%12)+mi/60;
   $('#hh').setAttribute('transform','rotate('+h*30+')');
   $('#mh').setAttribute('transform','rotate('+mi*6+')');
@@ -359,36 +378,90 @@ show(location.hash.slice(1));
 <script>
 (()=>{
 const dlg=$('#dlg'),pc=$('#pc'),pm=$('#pm');
-const openDlg=m=>{pm.textContent=m||'';dlg.classList.add('on');pc.value=''};
+let mode='auto';try{mode=localStorage.getItem('placeMode')||'auto'}catch(e){}
+const setMode=m=>{mode=m;try{localStorage.setItem('placeMode',m)}catch(e){}};
+const openDlg=m=>{if(dlg.classList.contains('on'))return;pm.textContent=m||'';dlg.classList.add('on');pc.value=''};
 const closeDlg=()=>dlg.classList.remove('on');
 const kp=$('#kp');
-['1','2','3','4','5','6','7','8','9','⌫','0','C'].forEach(k=>{const b=document.createElement('button');b.textContent=k;
-b.onclick=e=>{e.stopPropagation();if(k==='⌫')pc.value=pc.value.slice(0,-1);else if(k==='C')pc.value='';else pc.value+=k};kp.append(b)});
+['1','2','3','4','5','6','7','8','9','\u232b','0','C'].forEach(k=>{const b=document.createElement('button');b.textContent=k;
+b.onclick=e=>{e.stopPropagation();if(k==='\u232b')pc.value=pc.value.slice(0,-1);else if(k==='C')pc.value='';else pc.value+=k};kp.append(b)});
 function save(pl){place=pl;try{localStorage.setItem('place',JSON.stringify(pl))}catch(x){}weather()}
-async function gps(){
-  if(!navigator.geolocation){openDlg('Este dispositivo no permite usar la ubicación. Escribe tu código postal.');return}
-  $('#wd').textContent='Buscando tu ubicación…';
+let busy=false;
+function gps(silent){
+  if(busy)return;
+  if(!navigator.geolocation){if(!place)openDlg('Este dispositivo no permite usar la ubicaci\u00f3n. Escribe tu c\u00f3digo postal.');return}
+  busy=true;if(!place)$('#wd').textContent='Buscando tu ubicaci\u00f3n\u2026';
   navigator.geolocation.getCurrentPosition(async p=>{
-    let name='Mi ubicación';
-    try{const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&localityLanguage=es');const j=await r.json();name=j.city||j.locality||name}catch(x){}
-    save({name:name,lat:p.coords.latitude,lon:p.coords.longitude});
+    busy=false;const la=p.coords.latitude,lo=p.coords.longitude;
+    let name=(place&&place.auto&&Math.abs(place.lat-la)<.03&&Math.abs(place.lon-lo)<.03)?place.name:'Mi ubicaci\u00f3n';
+    if(name==='Mi ubicaci\u00f3n'){try{const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=es');const j=await r.json();name=j.city||j.locality||name}catch(x){}}
+    save({name:name,lat:la,lon:lo,auto:true});
   },err=>{
-    $('#wd').textContent='Toca la ciudad para elegirla';
-    openDlg(err&&err.code===1?'Permiso de ubicación denegado. Escribe tu código postal.':'No se pudo obtener la ubicación. Escribe tu código postal.');
-  },{timeout:15000,maximumAge:600000});
+    busy=false;
+    if(!place){$('#wd').textContent='Toca la ciudad para elegirla'}
+    if(!silent||!place)openDlg(err&&err.code===1?'Permiso de ubicaci\u00f3n denegado. Escribe tu c\u00f3digo postal.':'No se pudo obtener la ubicaci\u00f3n. Escribe tu c\u00f3digo postal.');
+  },{timeout:15000,maximumAge:300000});
 }
 async function find(){
   const q=pc.value.trim();if(!q)return;
-  pm.textContent='Buscando…';
-  try{const r=await geo(q);if(r){closeDlg();save(r)}else pm.textContent='No encuentro ese lugar'}catch(x){pm.textContent='Sin conexión'}
+  pm.textContent='Buscando\u2026';
+  try{const r=await geo(q);if(r){closeDlg();setMode('manual');r.auto=false;save(r)}else pm.textContent='No encuentro ese lugar'}catch(x){pm.textContent='Sin conexi\u00f3n'}
 }
 $('#pok').onclick=find;$('#pcan').onclick=closeDlg;
 pc.addEventListener('keydown',e=>{if(e.key==='Enter')find()});
 $('#wc').onclick=e=>{e.stopPropagation();openDlg('')};
-$('#wl').onclick=e=>{e.stopPropagation();gps()};
-if(!place)gps();
+$('#wl').onclick=e=>{e.stopPropagation();setMode('auto');gps(false)};
+// La ubicaci\u00f3n sigue al sistema: al abrir, cada 10 min y al volver a la app
+if(mode==='auto')gps(true);else if(!place)gps(true);
+setInterval(()=>{if(mode==='auto')gps(true)},600000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==='auto')gps(true);weather()}});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+<div id="sb" aria-label="Reloj en reposo"><div id="sbt"></div><div id="sbh">Toca un n\u00famero para cambiarle el color</div>
+<div id="sbc"><button id="sbpal">Colores</button><button id="sbsl">Dormir</button><button id="sbx">Salir</button></div></div>
+<script>
+(()=>{
+const SB_IDLE=30000,SLEEP='#7a1812';
+const PALS=[['#e86fb8','#d95fb0','#b9a0ff','#b13fc8'],['#ff453a','#ff9f0a','#30d158','#0a84ff'],['#64d2ff','#0a84ff','#5e5ce6','#bf5af2'],['#ffd60a','#ffb340','#ff9a2e','#ff7a1a'],['#a8ff78','#30d158','#34c759','#00b894'],['#f5f5f7','#f5f5f7','#f5f5f7','#f5f5f7']];
+const SW=['#e86fb8','#b9a0ff','#b13fc8','#ff453a','#ff9f0a','#ffd60a','#30d158','#64d2ff','#0a84ff','#f5f5f7'];
+const sb=$('#sb'),sbt=$('#sbt'),ctl=$('#sbc'),hint=$('#sbh');
+let pal=0,cols=PALS[0].slice(),sleep=false;
+try{pal=+localStorage.getItem('sbpal')||0;const c=JSON.parse(localStorage.getItem('sbcols'));if(Array.isArray(c)&&c.length===4)cols=c;else cols=PALS[pal%PALS.length].slice();sleep=localStorage.getItem('sbsleep')==='1'}catch(e){}
+const save=()=>{try{localStorage.setItem('sbpal',pal);localStorage.setItem('sbcols',JSON.stringify(cols));localStorage.setItem('sbsleep',sleep?'1':'0')}catch(e){}};
+let last='';
+function parts(){let hh='',mm='',ap='';new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).formatToParts(new Date()).forEach(q=>{if(q.type==='hour')hh=q.value;else if(q.type==='minute')mm=q.value;else if(q.type==='dayPeriod')ap=q.value});return[hh,mm,ap]}
+function render(force){
+  const [hh,mm,ap]=parts(),k=hh+mm+ap+cols.join()+sleep;
+  if(!force&&k===last)return;last=k;sbt.textContent='';
+  const add=(ch,slot)=>{const e=document.createElement('span');e.className='d';e.dataset.slot=slot;e.textContent=ch;e.style.color=sleep?SLEEP:cols[slot];sbt.append(e)};
+  hh.split('').forEach((ch,i)=>add(ch,hh.length===1?0:i));
+  const c=document.createElement('span');c.className='c';c.textContent=':';sbt.append(c);
+  mm.split('').forEach((ch,i)=>add(ch,2+i));
+  if(ap){const a=document.createElement('span');a.className='ap';a.textContent=ap;a.style.color=sleep?SLEEP:cols[3];sbt.append(a)}
+  sb.classList.toggle('sleep',sleep);$('#sbsl').textContent=sleep?'Despertar':'Dormir';
+}
+let hideT;
+function showCtl(v){ctl.classList.toggle('on',v);hint.classList.toggle('on',v&&!sleep);clearTimeout(hideT);if(v)hideT=setTimeout(()=>showCtl(false),7000)}
+function enter(){if(sb.classList.contains('on'))return;render(true);sb.classList.add('on');showCtl(false)}
+function leave(){sb.classList.remove('on');showCtl(false);arm()}
+sb.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+sb.addEventListener('click',e=>{
+  if(e.target.closest('#sbc'))return;
+  const d=e.target.closest('.d');
+  if(d&&ctl.classList.contains('on')&&!sleep){const s=+d.dataset.slot;cols[s]=SW[(SW.indexOf(cols[s])+1)%SW.length];save();render(true);showCtl(true);return}
+  showCtl(!ctl.classList.contains('on'));
+});
+$('#sbpal').onclick=()=>{sleep=false;pal=(pal+1)%PALS.length;cols=PALS[pal].slice();save();render(true);showCtl(true)};
+$('#sbsl').onclick=()=>{sleep=!sleep;save();render(true);showCtl(true)};
+$('#sbx').onclick=leave;
+$('#fs').addEventListener('click',()=>setTimeout(enter,250));
+// Pasa solo al reloj en reposo tras 30 s sin tocar la pantalla
+let T;
+function arm(){clearTimeout(T);T=setTimeout(()=>{if($('#p-reloj').classList.contains('on')&&!$('#dlg').classList.contains('on'))enter();else arm()},SB_IDLE)}
+['pointerdown','pointermove','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{if(!sb.classList.contains('on'))arm()},{passive:true}));
+arm();setInterval(()=>{if(sb.classList.contains('on'))render()},1000);
+})();
+</script>
 </body>
 </html>
