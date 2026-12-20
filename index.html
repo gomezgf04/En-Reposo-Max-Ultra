@@ -158,7 +158,10 @@ body.home .grid{width:44vw;font-size:2.6vw}
 #sbi{display:none;position:absolute;right:5vw;top:13vh;font:700 min(3.6vw,6vh)/1.35 Manrope,system-ui,sans-serif;color:#fff}
 #sb.cond #sbi{display:block}
 #sba{display:none;width:min(94vw,94vh);height:min(94vw,94vh)}
-#sb.analog #sba{display:block}#sb.analog #sbt{display:none}
+#sb.analog #sba{display:block}#sb.analog #sbt,#sb.radial #sbt,#sb.mundo #sbt{display:none}
+#sbr,#sbm{display:none;width:min(99vw,215vh);height:auto;max-height:99vh}
+#sb.radial #sbr,#sb.mundo #sbm{display:block}
+#sbr text,#sbm text{font-family:Nunito,Manrope,sans-serif;font-weight:900}
 #sba text{font-family:Nunito,Manrope,sans-serif;font-weight:900}
 #sbc{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
 #sbc.on{opacity:1;pointer-events:auto}
@@ -432,15 +435,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==
 })();
 </script>
 <script>(function(){if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var had=!!navigator.serviceWorker.controller,done=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!done&&!document.getElementById('sb').classList.contains('on')){done=1;location.reload()}});navigator.serviceWorker.register('sw.js').catch(function(){})}})()</script>
-<div id="sb" aria-label="Reloj en reposo"><div id="sbt"></div><div id="sbi"></div><svg id="sba" viewBox="0 0 400 400"></svg>
+<div id="sb" aria-label="Reloj en reposo"><div id="sbt"></div><div id="sbi"></div><svg id="sba" viewBox="0 0 400 400"></svg><svg id="sbr" viewBox="0 0 1000 460"></svg><svg id="sbm" viewBox="0 0 1000 460"></svg>
 <div id="sbp"></div>
 <div id="sbc"><button id="sbst">Estilo</button><button id="sbpal">Colores</button><button id="sbsl">Dormir</button><button id="sbe">Espera</button><button id="sbx">Salir</button></div></div>
 <script>
 (()=>{
-const SLEEP='#7a1812',STY=['digital','flot','cond','analog'],NAM=['Redondo','Flotante','Condensado','Agujas'];
+const SLEEP='#7a1812',STY=['digital','flot','cond','analog','radial','mundo'],NAM=['Redondo','Flotante','Condensado','Agujas','Radial','Mundo'];
 const PALS=[['#e86fb8','#d95fb0','#b9a0ff','#b13fc8'],['#ff453a','#ff9f0a','#30d158','#0a84ff'],['#64d2ff','#0a84ff','#5e5ce6','#bf5af2'],['#ffd60a','#ffb340','#ff9a2e','#ff7a1a'],['#a8ff78','#30d158','#34c759','#00b894'],['#f5f5f7','#f5f5f7','#f5f5f7','#f5f5f7']];
-const LAB={digital:['Hora 1','Hora 2','Min 1','Min 2'],flot:['Hora 1','Hora 2','Min 1','Min 2'],cond:['Color'],analog:['Segundero','Día','Agujas']};
-const DEF=()=>({digital:PALS[0].slice(),flot:['#58a6f0','#58a6f0','#0a60c0','#58a6f0'],cond:['#7fb0f5','#7fb0f5','#7fb0f5','#7fb0f5'],analog:['#ff9f0a','#ff453a','#f5f5f7','#f5f5f7']});
+const LAB={digital:['Hora 1','Hora 2','Min 1','Min 2'],flot:['Hora 1','Hora 2','Min 1','Min 2'],cond:['Color'],analog:['Segundero','Día','Agujas'],radial:['Segundero','Día','Agujas','Marcas'],mundo:['Día','Noche','Ciudad','Hora']};
+const DEF=()=>({digital:PALS[0].slice(),flot:['#58a6f0','#58a6f0','#0a60c0','#58a6f0'],cond:['#7fb0f5','#7fb0f5','#7fb0f5','#7fb0f5'],analog:['#ff9f0a','#ff453a','#f5f5f7','#f5f5f7'],radial:['#ff9f0a','#ff453a','#f5f5f7','#9a9aa0'],mundo:['#f5f5f7','#555559','#ff9f0a','#f5f5f7']});
 const IDLES=[10,30,60,120,300];
 let S={style:'digital',idle:30,sleep:false,pal:0,cols:DEF()};
 try{const o=JSON.parse(localStorage.getItem('sbset3'));if(o&&o.cols)S=Object.assign(S,o,{cols:Object.assign(DEF(),o.cols)})}catch(e){}
@@ -461,11 +464,49 @@ function updA(){const d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d
  const set=(id,deg,c)=>{const e=$('#'+id);e.setAttribute('transform','rotate('+deg+' 200 200)');if(c){e.setAttribute('stroke',c)}};
  set('ah',h*30,c2);set('am',m*6,c2);set('as',s*6,c0);$('#as').style.display=S.sleep?'none':'';$('#as circle').setAttribute('stroke',c0);
  const [w,n]=dayTxt();$('#adt').innerHTML='<tspan fill="'+col(1)+'">'+w+'</tspan><tspan fill="'+c2+'"> '+n+'</tspan>'}
+
+// reloj radial (estilo Apple)
+const RX=470,RY=212,CX=500,CY=230,f1=n=>Math.round(n*10)/10;
+function buildR(){let t='';const P=(a,k)=>[f1(CX+RX*k*Math.sin(a)),f1(CY-RY*k*Math.cos(a))];
+ for(let i=0;i<60;i++){const a=i*Math.PI/30,h=i%5==0,c=i%15==0,k1=c?.88:h?.55:.91,k2=c?.97:h?.86:.97,p=P(a,k1),q=P(a,k2);
+  t+='<line class="rk" data-w="'+(c?1:h?2:3)+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke-width="'+(c?4:h?4:2)+'" stroke-linecap="round" opacity="'+(c?.9:h?.8:.4)+'"/>'}
+ [['12',500,112],['3',815,248],['6',500,356],['9',210,248]].forEach(n=>{t+='<text class="rn" transform="translate('+n[1]+' '+n[2]+') scale(1.4 1)" text-anchor="middle" font-size="44">'+n[0]+'</text>'});
+ t+='<text id="rdt" x="622" y="246" font-size="27"></text><line id="rh" x1="500" y1="230" x2="500" y2="132" stroke-width="15" stroke-linecap="round"/><line id="rm" x1="500" y1="230" x2="500" y2="62" stroke-width="12" stroke-linecap="round"/><g id="rs"><line x1="500" y1="270" x2="500" y2="26" stroke-width="3"/><circle cx="500" cy="230" r="9" fill="#000" stroke-width="4"/></g>';
+ $('#sbr').innerHTML=t}
+buildR();
+function updR(){const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60,c0=col(0),c2=col(2),c3=col(3),R=$('#sbr');
+ R.querySelectorAll('.rk').forEach(e=>e.setAttribute('stroke',e.dataset.w==='3'?c3:c2==='#f5f5f7'||S.sleep?c3:c3));
+ R.querySelectorAll('.rk[data-w="1"],.rk[data-w="2"]').forEach(e=>e.setAttribute('stroke',S.sleep?SLEEP:c3));
+ R.querySelectorAll('.rn').forEach(e=>e.setAttribute('fill',c2));
+ const set=(id,deg,c)=>{const e=R.querySelector('#'+id);e.setAttribute('transform','rotate('+deg+' 500 230)');if(c)e.setAttribute('stroke',c)};
+ set('rh',h*30,c2);set('rm',m*6,c2);set('rs',s*6,c0);R.querySelector('#rs').style.display=S.sleep?'none':'';R.querySelector('#rs circle').setAttribute('stroke',c0);
+ const [w,n]=dayTxt();R.querySelector('#rdt').innerHTML='<tspan fill="'+col(1)+'">'+w+'</tspan><tspan fill="'+c2+'"> '+n+'</tspan>'}
+// reloj del mundo
+const MASK=["000000000000000101111011111111110000000100000000000000001100000000000000","000000000001111001111000011111110000000000000010001111111111110111000000","110111111111111111110110011111000000000111110111111111111111111111111111","000111111111111111011110001100000000011111111111111111111111111111111110","000011000111111111001111000000000001011011111111111111111111111100011000","000000000011111111111111100000000011111111111111111111111111111100010000","000000000001111111111110100000000001111111111111111111111111111100000000","000000000001111111111100000000000011101111001111111111111111111010000000","000000000001111111111000000000000011110011111111111111111111010100000000","000000000000111111110000000000000011111010011111111111111111000000000000","000000000000011110010000000000000111111111111111111111111111000000000000","000000000000000110000000000000000111111111111111001111111110000000000000","000000000000000111100000000000000111111111111110001110011100000000000000","000000000000000000100000000000000111111111111100000100001100100000000000","000000000000000000001111000000000111111111111100000000000000000000000000","000000000000000000001111110000000000001111111000000000001011000000000000","000000000000000000001111111100000000001111110000000000001010101110000000","000000000000000000001111111110000000001111110000000000000100000010000000","000000000000000000001111111100000000000111110000000000000000001000000000","000000000000000000000011111100000000001111110100000000000000111110000000","000000000000000000000011111100000000000111100100000000000001111111000000","000000000000000000000011110000000000000111100000000000000001111111100000","000000000000000000000111110000000000000111000000000000000001111111100000","000000000000000000000111100000000000000000000000000000000000000011000000","000000000000000000000110000000000000000000000000000000000000000001000010","000000000000000000000110000000000000000000000000000000000000000000000000","000000000000000000000100000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000"],MW=72,MH=28,MX0=40,MY0=36,MD=920/72;
+const mx=lo=>f1(MX0+(lo+180)/360*920),my=la=>f1(MY0+(80-la)/5*MD);
+let mdots=[];
+function buildM(){let t='<g id="md">';mdots=[];MASK.forEach((row,r)=>{for(let c=0;c<MW;c++)if(row[c]==='1'){const la=80-r*5-2.5,lo=-180+c*5+2.5;mdots.push([la,lo]);t+='<circle cx="'+f1(MX0+(c+.5)*MD)+'" cy="'+f1(MY0+(r+.5)*MD)+'" r="4.3"/>'}});
+ t+='</g><path id="mt" fill="none" stroke-width="3" stroke-linecap="round"/><circle id="mp" r="10"/><text id="mn" x="30" y="334" font-size="34" font-weight="800"></text><text id="mh" x="26" y="432" font-size="104" letter-spacing="-3"></text><text id="ms" x="62" y="40" font-size="30"></text><path id="ma" d="M31 26 L50 33 L40 36 L37 46 Z"/>';
+ $('#sbm').innerHTML=t}
+buildM();
+let mk='';
+function updM(){const d=new Date(),[hh,mm,ap]=parts(),pl=(typeof place!=='undefined'&&place)?place:{name:'Madrid',lat:40.4,lon:-3.7},M=$('#sbm');
+ const key=hh+mm+ap+S.cols.mundo.join()+S.sleep+(pl.name||'')+pl.lat;if(key===mk&&d.getSeconds()!==0)return;mk=key;
+ const day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),dec=-23.44*Math.cos(2*Math.PI/365*(day+10))*Math.PI/180,
+ sl=-((d.getUTCHours()+d.getUTCMinutes()/60)-12)*15,rad=Math.PI/180;
+ const cd=col(0),cn=S.sleep?'#2a0a08':S.cols.mundo[1],cc=col(2),ct=col(3);
+ M.querySelectorAll('#md circle').forEach((e,i)=>{const [la,lo]=mdots[i],el=Math.sin(la*rad)*Math.sin(dec)+Math.cos(la*rad)*Math.cos(dec)*Math.cos((lo-sl)*rad);e.setAttribute('fill',el>0?cd:cn)});
+ let p='';const td=Math.abs(dec)<.01?.01:dec;for(let lo=-180;lo<=180;lo+=4){let la=Math.atan(-Math.cos((lo-sl)*rad)/Math.tan(td))/rad;la=Math.max(-60,Math.min(80,la));p+=(lo==-180?'M':'L')+mx(lo)+' '+my(la)}
+ const T=M.querySelector('#mt');T.setAttribute('d',p);T.setAttribute('stroke',ct);T.setAttribute('opacity',S.sleep?.5:.7);
+ const P=M.querySelector('#mp');P.setAttribute('cx',mx(pl.lon));P.setAttribute('cy',my(pl.lat));P.setAttribute('fill',cc);
+ const n=M.querySelector('#mn');n.textContent=pl.name||'Madrid';n.setAttribute('fill',cc);
+ const h=M.querySelector('#mh');h.textContent=hh+':'+mm+(ap?' '+ap:'');h.setAttribute('fill',ct);
+ const s=M.querySelector('#ms');s.textContent=hh+':'+mm;s.setAttribute('fill',ct);M.querySelector('#ma').setAttribute('fill',ct)}
 let last='';
 function render(force){
-  const st=S.style;if(st==='analog')updA();
+  const st=S.style;if(st==='analog')updA();if(st==='radial')updR();if(st==='mundo')updM();
   const [hh,mm,ap]=parts(),tp=$('#wt')?$('#wt').textContent:'',k=[hh,mm,ap,st,S.cols[st].join(),S.sleep,new Date().getDate(),tp].join();
-  ['flot','cond','analog'].forEach(c=>sb.classList.toggle(c,c===st));sb.classList.toggle('sleep',S.sleep);
+  ['flot','cond','analog','radial','mundo'].forEach(c=>sb.classList.toggle(c,c===st));sb.classList.toggle('sleep',S.sleep);
   $('#sbsl').textContent=S.sleep?'Despertar':'Dormir';$('#sbst').textContent='Estilo: '+NAM[STY.indexOf(st)];$('#sbe').textContent='Espera: '+S.idle+' s';
   if(!force&&k===last)return;last=k;sbt.textContent='';
   const add=(ch,slot)=>{const e=document.createElement('span');e.className='d';e.textContent=ch;e.style.color=col(slot);sbt.append(e)};
@@ -477,7 +518,7 @@ function render(force){
 }
 function fillPan(){pan.textContent='';LAB[S.style].forEach((l,i)=>{const lb=document.createElement('label'),inp=document.createElement('input');inp.type='color';inp.value=S.cols[S.style][i];
   inp.oninput=()=>{S.cols[S.style][i]=inp.value;S.sleep=false;save();render(true)};lb.append(inp,l);pan.append(lb)});
-  const b=document.createElement('button');b.textContent='Paletas';b.onclick=()=>{S.pal=(S.pal+1)%PALS.length;const p=PALS[S.pal].slice();if(S.style==='analog'){p[2]='#f5f5f7'}S.cols[S.style]=p;S.sleep=false;save();render(true);fillPan()};pan.append(b)}
+  const b=document.createElement('button');b.textContent='Paletas';b.onclick=()=>{S.pal=(S.pal+1)%PALS.length;const p=PALS[S.pal].slice();if(S.style==='analog'||S.style==='radial'){p[2]='#f5f5f7'}if(S.style==='mundo'){p[0]='#f5f5f7'}S.cols[S.style]=p;S.sleep=false;save();render(true);fillPan()};pan.append(b)}
 let hideT;
 function showCtl(v){ctl.classList.toggle('on',v);if(!v)pan.classList.remove('on');clearTimeout(hideT);if(v&&!pan.classList.contains('on'))hideT=setTimeout(()=>showCtl(false),7000)}
 function enter(){if(sb.classList.contains('on'))return;render(true);sb.classList.add('on');showCtl(false)}
