@@ -431,7 +431,7 @@ setInterval(()=>{if(mode==='auto')gps(true)},600000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==='auto')gps(true);weather()}});
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+<script>(function(){if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var had=!!navigator.serviceWorker.controller,done=0;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!done&&!document.getElementById('sb').classList.contains('on')){done=1;location.reload()}});navigator.serviceWorker.register('sw.js').catch(function(){})}})()</script>
 <div id="sb" aria-label="Reloj en reposo"><div id="sbt"></div><div id="sbi"></div><svg id="sba" viewBox="0 0 400 400"></svg>
 <div id="sbp"></div>
 <div id="sbc"><button id="sbst">Estilo</button><button id="sbpal">Colores</button><button id="sbsl">Dormir</button><button id="sbe">Espera</button><button id="sbx">Salir</button></div></div>
