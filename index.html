@@ -161,6 +161,7 @@ body.home .grid{width:44vw;font-size:2.6vw}
 #sb.analog #sba{display:block}#sb.analog #sbt,#sb.radial #sbt,#sb.mundo #sbt{display:none}
 #sbr,#sbm{display:none;width:min(99vw,215vh);height:auto;max-height:99vh}
 #sb.radial #sbr,#sb.mundo #sbm{display:block}
+#sbr{width:100vw;height:100vh;max-height:none}
 #sbr text,#sbm text{font-family:Nunito,Manrope,sans-serif;font-weight:900}
 #sba text{font-family:Nunito,Manrope,sans-serif;font-weight:900}
 #sbc{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
@@ -465,20 +466,24 @@ function updA(){const d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d
  set('ah',h*30,c2);set('am',m*6,c2);set('as',s*6,c0);$('#as').style.display=S.sleep?'none':'';$('#as circle').setAttribute('stroke',c0);
  const [w,n]=dayTxt();$('#adt').innerHTML='<tspan fill="'+col(1)+'">'+w+'</tspan><tspan fill="'+c2+'"> '+n+'</tspan>'}
 
-// reloj radial (estilo Apple)
-const RX=470,RY=212,CX=500,CY=230,f1=n=>Math.round(n*10)/10;
-function buildR(){let t='';const P=(a,k)=>[f1(CX+RX*k*Math.sin(a)),f1(CY-RY*k*Math.cos(a))];
- for(let i=0;i<60;i++){const a=i*Math.PI/30,h=i%5==0,c=i%15==0,k1=c?.88:h?.55:.91,k2=c?.97:h?.86:.97,p=P(a,k1),q=P(a,k2);
-  t+='<line class="rk" data-w="'+(c?1:h?2:3)+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke-width="'+(c?4:h?4:2)+'" stroke-linecap="round" opacity="'+(c?.9:h?.8:.4)+'"/>'}
- [['12',500,112],['3',815,248],['6',500,356],['9',210,248]].forEach(n=>{t+='<text class="rn" transform="translate('+n[1]+' '+n[2]+') scale(1.4 1)" text-anchor="middle" font-size="44">'+n[0]+'</text>'});
- t+='<text id="rdt" x="622" y="246" font-size="27"></text><line id="rh" x1="500" y1="230" x2="500" y2="132" stroke-width="15" stroke-linecap="round"/><line id="rm" x1="500" y1="230" x2="500" y2="62" stroke-width="12" stroke-linecap="round"/><g id="rs"><line x1="500" y1="270" x2="500" y2="26" stroke-width="3"/><circle cx="500" cy="230" r="9" fill="#000" stroke-width="4"/></g>';
+// reloj radial (estilo Apple, rectangular: llena toda la pantalla)
+const f1=n=>Math.round(n*10)/10;
+let RW=1000,RH=460,RCX=500,RCY=230;
+function buildR(){RH=460;RW=Math.round(460*innerWidth/Math.max(innerHeight,1));RCX=RW/2;RCY=RH/2;const hw=RW/2,hh=RH/2;
+ $('#sbr').setAttribute('viewBox','0 0 '+RW+' '+RH);
+ const P=(a,k)=>{const sn=Math.sin(a),cs=Math.cos(a),t=Math.min(Math.abs(sn)>1e-9?hw/Math.abs(sn):1e9,Math.abs(cs)>1e-9?hh/Math.abs(cs):1e9);return[f1(RCX+t*k*sn),f1(RCY-t*k*cs)]};
+ let t='';
+ for(let i=0;i<60;i++){const a=i*Math.PI/30,h=i%5==0,c=i%15==0,k1=c?.74:h?.5:.83,k2=c?.9:h?.88:.9,p=P(a,k1),q=P(a,k2);
+  t+='<line class="rk" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke-width="'+(h?4:2)+'" stroke-linecap="round" opacity="'+(c?.9:h?.75:.4)+'"/>'}
+ [['12',RCX,RCY-.57*hh],['3',RCX+.62*hw,RCY],['6',RCX,RCY+.57*hh],['9',RCX-.62*hw,RCY]].forEach(n=>{t+='<text class="rn" transform="translate('+f1(n[1])+' '+f1(n[2]+15)+') scale(1.4 1)" text-anchor="middle" font-size="44">'+n[0]+'</text>'});
+ const L=(id,y1,y2,w)=>'<line id="'+id+'" x1="'+RCX+'" y1="'+f1(RCY-y1)+'" x2="'+RCX+'" y2="'+f1(RCY-y2)+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ t+='<text id="rdt" text-anchor="end" x="'+f1(RCX+.62*hw-40)+'" y="'+f1(RCY+10)+'" font-size="27"></text>'+L('rh',22,.46*hh,14)+L('rm',22,.8*hh,11)+'<g id="rs"><line x1="'+RCX+'" y1="'+f1(RCY+.2*hh)+'" x2="'+RCX+'" y2="'+f1(RCY-.96*hh)+'" stroke-width="3"/><circle cx="'+RCX+'" cy="'+RCY+'" r="9" fill="#000" stroke-width="4"/></g>';
  $('#sbr').innerHTML=t}
 buildR();
+let rrt;addEventListener('resize',()=>{clearTimeout(rrt);rrt=setTimeout(()=>{buildR();if(S.style==='radial')updR()},200)});
 function updR(){const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60,c0=col(0),c2=col(2),c3=col(3),R=$('#sbr');
- R.querySelectorAll('.rk').forEach(e=>e.setAttribute('stroke',e.dataset.w==='3'?c3:c2==='#f5f5f7'||S.sleep?c3:c3));
- R.querySelectorAll('.rk[data-w="1"],.rk[data-w="2"]').forEach(e=>e.setAttribute('stroke',S.sleep?SLEEP:c3));
- R.querySelectorAll('.rn').forEach(e=>e.setAttribute('fill',c2));
- const set=(id,deg,c)=>{const e=R.querySelector('#'+id);e.setAttribute('transform','rotate('+deg+' 500 230)');if(c)e.setAttribute('stroke',c)};
+ R.querySelectorAll('.rk').forEach(e=>e.setAttribute('stroke',c3));R.querySelectorAll('.rn').forEach(e=>e.setAttribute('fill',c2));
+ const set=(id,deg,c)=>{const e=R.querySelector('#'+id);e.setAttribute('transform','rotate('+deg+' '+RCX+' '+RCY+')');if(c)e.setAttribute('stroke',c)};
  set('rh',h*30,c2);set('rm',m*6,c2);set('rs',s*6,c0);R.querySelector('#rs').style.display=S.sleep?'none':'';R.querySelector('#rs circle').setAttribute('stroke',c0);
  const [w,n]=dayTxt();R.querySelector('#rdt').innerHTML='<tspan fill="'+col(1)+'">'+w+'</tspan><tspan fill="'+c2+'"> '+n+'</tspan>'}
 // reloj del mundo
