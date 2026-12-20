@@ -173,6 +173,8 @@ body.home .grid{width:44vw;font-size:2.6vw}
 #sbp input{width:56px;height:56px;border:0;padding:0;background:none;border-radius:50%}
 #sb.sleep #sbc button,#sb.sleep #sbp button{color:#6e1410;border-color:#2a0807;background:transparent}
 #sb.sleep .c{color:#6e1410!important;opacity:.6}
+#sb.flot.sleep .c{color:transparent!important;opacity:1}
+#sb.flot.sleep .c::before,#sb.flot.sleep .c::after{background:#a5281f}
 </style>
 </head>
 <body>
@@ -441,10 +443,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(mode==
 <div id="sbc"><button id="sbst">Estilo</button><button id="sbpal">Colores</button><button id="sbsl">Dormir</button><button id="sbe">Espera</button><button id="sbx">Salir</button></div></div>
 <script>
 (()=>{
-const SLEEP='#7a1812',STY=['digital','flot','cond','analog','radial','mundo'],NAM=['Redondo','Flotante','Condensado','Agujas','Radial','Mundo'];
+const SLEEP='#7a1812',STY=['digital','flot','cond','analog','radial','mundo','solar'],NAM=['Redondo','Flotante','Condensado','Agujas','Radial','Mundo','Solar'];
 const PALS=[['#e86fb8','#d95fb0','#b9a0ff','#b13fc8'],['#ff453a','#ff9f0a','#30d158','#0a84ff'],['#64d2ff','#0a84ff','#5e5ce6','#bf5af2'],['#ffd60a','#ffb340','#ff9a2e','#ff7a1a'],['#a8ff78','#30d158','#34c759','#00b894'],['#f5f5f7','#f5f5f7','#f5f5f7','#f5f5f7']];
-const LAB={digital:['Hora 1','Hora 2','Min 1','Min 2'],flot:['Hora 1','Hora 2','Min 1','Min 2'],cond:['Color'],analog:['Segundero','Día','Agujas'],radial:['Segundero','Día','Agujas','Marcas'],mundo:['Día','Noche','Ciudad','Hora']};
-const DEF=()=>({digital:PALS[0].slice(),flot:['#58a6f0','#58a6f0','#0a60c0','#58a6f0'],cond:['#7fb0f5','#7fb0f5','#7fb0f5','#7fb0f5'],analog:['#ff9f0a','#ff453a','#f5f5f7','#f5f5f7'],radial:['#ff9f0a','#ff453a','#f5f5f7','#9a9aa0'],mundo:['#f5f5f7','#555559','#ff9f0a','#f5f5f7']});
+const LAB={digital:['Hora 1','Hora 2','Min 1','Min 2'],flot:['Hora 1','Hora 2','Min 1','Min 2'],cond:['Color'],analog:['Segundero','Día','Agujas'],radial:['Segundero','Día','Agujas','Marcas'],mundo:['Día','Noche','Ciudad','Hora'],solar:['Arriba','Abajo','Brillo']};
+const DEF=()=>({digital:PALS[0].slice(),flot:['#58a6f0','#58a6f0','#0a60c0','#58a6f0'],cond:['#7fb0f5','#7fb0f5','#7fb0f5','#7fb0f5'],analog:['#ff9f0a','#ff453a','#f5f5f7','#f5f5f7'],radial:['#ff9f0a','#ff453a','#f5f5f7','#9a9aa0'],mundo:['#f5f5f7','#555559','#ff9f0a','#f5f5f7'],solar:['#ffe14d','#ff6a1a','#ff9f0a','#ffb340']});
 const IDLES=[10,30,60,120,300];
 let S={style:'digital',idle:30,sleep:false,pal:0,cols:DEF()};
 try{const o=JSON.parse(localStorage.getItem('sbset3'));if(o&&o.cols)S=Object.assign(S,o,{cols:Object.assign(DEF(),o.cols)})}catch(e){}
@@ -511,12 +513,14 @@ let last='';
 function render(force){
   const st=S.style;if(st==='analog')updA();if(st==='radial')updR();if(st==='mundo')updM();
   const [hh,mm,ap]=parts(),tp=$('#wt')?$('#wt').textContent:'',k=[hh,mm,ap,st,S.cols[st].join(),S.sleep,new Date().getDate(),tp].join();
-  ['flot','cond','analog','radial','mundo'].forEach(c=>sb.classList.toggle(c,c===st));sb.classList.toggle('sleep',S.sleep);
+  ['flot','cond','analog','radial','mundo','solar'].forEach(c=>sb.classList.toggle(c,c===st));sb.classList.toggle('sleep',S.sleep);
   $('#sbsl').textContent=S.sleep?'Despertar':'Dormir';$('#sbst').textContent='Estilo: '+NAM[STY.indexOf(st)];$('#sbe').textContent='Espera: '+S.idle+' s';
   if(!force&&k===last)return;last=k;sbt.textContent='';
-  const add=(ch,slot)=>{const e=document.createElement('span');e.className='d';e.textContent=ch;e.style.color=col(slot);sbt.append(e)};
+  const sol=st==='solar'&&!S.sleep,gr='linear-gradient(180deg,'+S.cols.solar[0]+','+S.cols.solar[1]+')',gl=(e)=>{e.style.color='transparent';e.style.backgroundImage=gr;e.style.webkitBackgroundClip=e.style.backgroundClip='text'};
+  sbt.style.filter=sol?'drop-shadow(0 0 .09em '+S.cols.solar[2]+')':'';
+  const add=(ch,slot)=>{const e=document.createElement('span');e.className='d';e.textContent=ch;e.style.color=col(slot);if(sol)gl(e);sbt.append(e)};
   hh.split('').forEach((ch,i)=>add(ch,hh.length===1?0:i));
-  const c=document.createElement('span');c.className='c';c.textContent=':';if(st==='cond')c.style.color=col(0);sbt.append(c);
+  const c=document.createElement('span');c.className='c';c.textContent=':';if(st==='cond')c.style.color=col(0);if(sol){gl(c);c.style.opacity=1}sbt.append(c);
   mm.split('').forEach((ch,i)=>add(ch,2+i));
   if(ap){const a=document.createElement('span');a.className='ap';a.textContent=ap;a.style.color=col(3);sbt.append(a)}
   const [w,n]=dayTxt();sbi.innerHTML='<span style="color:'+col(0)+'">'+w+'</span> '+n+(/\d/.test(tp)?'<br>'+tp.replace('°','°C'):'');
